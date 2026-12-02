@@ -126,6 +126,79 @@ int main() {
 
 const int KAP_QUEUE = 3;
 
+int cariKode(Sparepart arr[], int n, int kode) {
+    for (int i = 0; i < n; i++) {
+        if (arr[i].kode == kode) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Baca bilangan bulat dengan aman. Return -1 jika input bukan angka.
+int bacaInt(const string& prompt) {
+    int nilai;
+    cout << prompt;
+    if (!(cin >> nilai)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        return -1;
+    }
+    return nilai;
+}
+
+void tampilkanMenuUtama() {
+    cout << "\n===== MENU DATA SPAREPART BENGKEL =====" << endl;
+    cout << "1. Tampilkan data" << endl;
+    cout << "2. Sorting dan Searching" << endl;
+    cout << "3. Queue" << endl;
+    cout << "4. Tambah data" << endl;
+    cout << "0. Keluar" << endl;
+}
+
+int main() {
+    Sparepart data[KAPASITAS] = {
+        {318, "Kampas Rem",       25, 2023},
+        {305, "Busi Iridium",     40, 2024},
+        {322, "Filter Oli",       30, 2022},
+        {310, "Rantai Motor",     12, 2021},
+        {301, "Aki Kering",        8, 2024},
+        {315, "Lampu Depan LED",  18, 2023},
+        {327, "Shockbreaker",      6, 2022},
+        {308, "Kabel Gas",        22, 2021}
+    };
+    int jumlah = 8;
+    bool sudahUrut = false;   // false = belum di-sort (dipakai binary search)
+
+    int pilihan;
+    do {
+        tampilkanMenuUtama();
+        pilihan = bacaInt("Pilih menu: ");
+
+        switch (pilihan) {
+            case 1:
+                tampilkanData(data, jumlah);
+                break;
+            case 2:
+                submenuSortingSearching(data, jumlah, sudahUrut);
+                break;
+            case 3:
+                submenuQueue(data, jumlah);
+                break;
+            case 4:
+                tambahdata(data, jumlah, sudahUrut);
+                break;
+            case 0:
+                cout << "Program selesai" << endl;
+                break;
+            default:
+                cout << "Pilihan tidak valid" << endl;
+        }
+    } while (pilihan != 0);
+
+    return 0;
+}
+
 struct Queue {
     Sparepart data[KAP_QUEUE];
     int front;

@@ -123,3 +123,87 @@ int main() {
     tampilkanData(data, jumlah);
     return 0;
 }
+
+const int KAP_QUEUE = 3;
+
+struct Queue {
+    Sparepart data[KAP_QUEUE];
+    int front;
+    int rear;
+};
+
+void initQueue(Queue &q) { q.front = 0; q.rear = -1; }
+bool queuePenuh(const Queue &q)  { return q.rear == KAP_QUEUE - 1; }
+bool queueKosong(const Queue &q) { return q.front > q.rear; }
+
+// pencarian linear pada array utama (hanya n data aktif)
+int cariIndexKode(Sparepart arr[], int n, int kode) {
+    for (int i = 0; i < n; i++)
+        if (arr[i].kode == kode) return i;
+    return -1;
+}
+
+void enqueue(Queue &q, Sparepart arr[], int n, int kode) {
+    int idx = cariIndexKode(arr, n, kode);
+    if (idx == -1) {
+        cout << "Data tidak ditemukan." << endl;
+        return;
+    }
+    if (queuePenuh(q)) {
+        cout << "Queue penuh" << endl;
+        return;
+    }
+    q.rear++;
+    q.data[q.rear] = arr[idx];
+    cout << "Berhasil enqueue: " << arr[idx].kode << " - " << arr[idx].nama << endl;
+}
+
+void dequeue(Queue &q) {
+    if (queueKosong(q)) {
+        cout << "Queue kosong" << endl;
+        return;
+    }
+    Sparepart s = q.data[q.front];
+    q.front++;
+    cout << "Data keluar: " << s.kode << " - " << s.nama << endl;
+}
+
+void tampilkanQueue(const Queue &q) {
+    if (queueKosong(q)) {
+        cout << "Queue kosong" << endl;
+        return;
+    }
+    cout << "Isi queue (front ke rear): ";
+    for (int i = q.front; i <= q.rear; i++) {
+        cout << q.data[i].kode << " - " << q.data[i].nama;
+        if (i < q.rear) cout << " -> ";
+    }
+    cout << endl;
+    cout << "Front: " << q.data[q.front].kode << " - " << q.data[q.front].nama << endl;
+    cout << "Rear : " << q.data[q.rear].kode << " - " << q.data[q.rear].nama << endl;
+}
+
+void submenuQueue(Queue &q, Sparepart arr[], int n) {
+    int pilih, kode;
+    do {
+        cout << "\n--- QUEUE ---\n"
+             << "1. Enqueue (input Kode)\n"
+             << "2. Dequeue\n"
+             << "3. Tampilkan queue\n"
+             << "0. Kembali\n"
+             << "Pilih: ";
+        cin >> pilih;
+        switch (pilih) {
+            case 1:
+                cout << "Masukkan kode: ";
+                cin >> kode;
+                enqueue(q, arr, n, kode);
+                break;
+            case 2: dequeue(q); break;
+            case 3: tampilkanQueue(q); break;
+            case 0: break;
+            default: cout << "Pilihan tidak valid." << endl;
+        }
+    } while (pilih != 0);
+    return 0;
+}

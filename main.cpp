@@ -172,7 +172,7 @@ void dequeue(Queue &q) {
     q.front++;
     cout << "Data keluar: " << s.kode << " - " << s.nama << endl;
 
-    // Jika queue sudah kosong, reset supaya slot bisa dipakai lagi
+
     if (queueKosong(q)) initQueue(q);
 }
 
@@ -237,7 +237,7 @@ int main() {
         {308, "Kabel Gas",        22, 2021}
     };
     int jumlah = 8;
-    bool sudahUrut = false;   // false = belum di-sort (dipakai binary search)
+    bool sudahUrut = false;
 
     Queue antrian;
     initQueue(antrian);

@@ -4,12 +4,19 @@
 using namespace std;
 
 const int KAPASITAS = 20;
+const int KAP_QUEUE = 3;
 
 struct Sparepart {
     int kode;
     string nama;
     int stok;
     int tahun;
+};
+
+struct Queue {
+    Sparepart data[KAP_QUEUE];
+    int front;
+    int rear;
 };
 
 void tampilkanData(Sparepart arr[], int n) {
@@ -35,9 +42,33 @@ void tambahData(Sparepart arr[], int &n, Sparepart newData) {
     if (n < KAPASITAS) {
         arr[n] = newData;
         n++;
+        cout << "Data berhasil ditambahkan." << endl;
     } else {
         cout << "Kapasitas penuh, tidak dapat menambahkan data baru." << endl;
     }
+}
+
+int cariIndexKode(Sparepart arr[], int n, int kode) {
+    for (int i = 0; i < n; i++) {
+        if (arr[i].kode == kode) return i;
+    }
+    return -1;
+}
+
+void inputTambahData(Sparepart arr[], int &n, bool &sudahUrut) {
+    Sparepart baru;
+    cout << "Kode        : ";
+    cin >> baru.kode;
+    cin.ignore();
+    cout << "Nama        : ";
+    getline(cin, baru.nama);
+    cout << "Stok        : ";
+    cin >> baru.stok;
+    cout << "Tahun masuk : ";
+    cin >> baru.tahun;
+
+    tambahData(arr, n, baru);
+    sudahUrut = false;
 }
 
 void bubbleSort(Sparepart arr[], int n) {
@@ -78,143 +109,44 @@ void binarySearch(Sparepart arr[], int n, int kode) {
     }
 }
 
-void menuSortDanSearch(Sparepart arr[], int n) {
-    int pilihan;
-    cout << "\nMenu:\n";
-    cout << "1. Urutkan data berdasarkan kode (Bubble Sort)\n";
-    cout << "2. Cari data berdasarkan kode (Binary Search)\n";
-    cout << "0. Kembali ke menu utama\n";
-    cout << "Pilih opsi: ";
-    cin >> pilihan;
-
-    switch (pilihan) {
-        case 1:
-            bubbleSort(arr, n);
-            cout << "Data telah diurutkan berdasarkan kode.\n";
-            tampilkanData(arr, n);
-            break;
-        case 2:
-            int kodeCari;
-            cout << "Masukkan kode yang ingin dicari: ";
-            cin >> kodeCari;
-            binarySearch(arr, n, kodeCari);
-            break;
-        case 0:
-            return;
-        default:
-            cout << "Pilihan tidak valid.\n";
-            break;
-    }
-}
-
-int main() {
-    Sparepart data[KAPASITAS] = {
-        {318, "Kampas Rem",       25, 2023},
-        {305, "Busi Iridium",     40, 2024},
-        {322, "Filter Oli",       30, 2022},
-        {310, "Rantai Motor",     12, 2021},
-        {301, "Aki Kering",        8, 2024},
-        {315, "Lampu Depan LED",  18, 2023},
-        {327, "Shockbreaker",      6, 2022},
-        {308, "Kabel Gas",        22, 2021}
-    };
-    int jumlah = 8;  
-
-    tampilkanData(data, jumlah);
-    return 0;
-}
-
-const int KAP_QUEUE = 3;
-
-int cariKode(Sparepart arr[], int n, int kode) {
-    for (int i = 0; i < n; i++) {
-        if (arr[i].kode == kode) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-// Baca bilangan bulat dengan aman. Return -1 jika input bukan angka.
-int bacaInt(const string& prompt) {
-    int nilai;
-    cout << prompt;
-    if (!(cin >> nilai)) {
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        return -1;
-    }
-    return nilai;
-}
-
-void tampilkanMenuUtama() {
-    cout << "\n===== MENU DATA SPAREPART BENGKEL =====" << endl;
-    cout << "1. Tampilkan data" << endl;
-    cout << "2. Sorting dan Searching" << endl;
-    cout << "3. Queue" << endl;
-    cout << "4. Tambah data" << endl;
-    cout << "0. Keluar" << endl;
-}
-
-int main() {
-    Sparepart data[KAPASITAS] = {
-        {318, "Kampas Rem",       25, 2023},
-        {305, "Busi Iridium",     40, 2024},
-        {322, "Filter Oli",       30, 2022},
-        {310, "Rantai Motor",     12, 2021},
-        {301, "Aki Kering",        8, 2024},
-        {315, "Lampu Depan LED",  18, 2023},
-        {327, "Shockbreaker",      6, 2022},
-        {308, "Kabel Gas",        22, 2021}
-    };
-    int jumlah = 8;
-    bool sudahUrut = false;   // false = belum di-sort (dipakai binary search)
-
+void submenuSortingSearching(Sparepart arr[], int n, bool &sudahUrut) {
     int pilihan;
     do {
-        tampilkanMenuUtama();
-        pilihan = bacaInt("Pilih menu: ");
+        cout << "\nSORTING & SEARCHING\n"
+             << "1. Urutkan data berdasarkan kode (Bubble Sort)\n"
+             << "2. Cari data berdasarkan kode (Binary Search)\n"
+             << "0. Kembali ke menu utama\n"
+             << "Pilih: ";
+        cin >> pilihan;
 
         switch (pilihan) {
             case 1:
-                tampilkanData(data, jumlah);
+                bubbleSort(arr, n);
+                sudahUrut = true;
+                cout << "Data telah diurutkan berdasarkan kode.\n";
+                tampilkanData(arr, n);
                 break;
             case 2:
-                submenuSortingSearching(data, jumlah, sudahUrut);
-                break;
-            case 3:
-                submenuQueue(data, jumlah);
-                break;
-            case 4:
-                tambahdata(data, jumlah, sudahUrut);
+                if (!sudahUrut) {
+                    cout << "Data belum diurutkan. Lakukan sorting dulu "
+                            "sebelum binary search." << endl;
+                } else {
+                    int kodeCari;
+                    cout << "Masukkan kode yang ingin dicari: ";
+                    cin >> kodeCari;
+                    binarySearch(arr, n, kodeCari);
+                }
                 break;
             case 0:
-                cout << "Program selesai" << endl;
                 break;
             default:
-                cout << "Pilihan tidak valid" << endl;
+                cout << "Pilihan tidak valid." << endl;
         }
     } while (pilihan != 0);
-
-    return 0;
 }
-
-struct Queue {
-    Sparepart data[KAP_QUEUE];
-    int front;
-    int rear;
-};
-
 void initQueue(Queue &q) { q.front = 0; q.rear = -1; }
 bool queuePenuh(const Queue &q)  { return q.rear == KAP_QUEUE - 1; }
 bool queueKosong(const Queue &q) { return q.front > q.rear; }
-
-// pencarian linear pada array utama (hanya n data aktif)
-int cariIndexKode(Sparepart arr[], int n, int kode) {
-    for (int i = 0; i < n; i++)
-        if (arr[i].kode == kode) return i;
-    return -1;
-}
 
 void enqueue(Queue &q, Sparepart arr[], int n, int kode) {
     int idx = cariIndexKode(arr, n, kode);
@@ -239,6 +171,9 @@ void dequeue(Queue &q) {
     Sparepart s = q.data[q.front];
     q.front++;
     cout << "Data keluar: " << s.kode << " - " << s.nama << endl;
+
+    // Jika queue sudah kosong, reset supaya slot bisa dipakai lagi
+    if (queueKosong(q)) initQueue(q);
 }
 
 void tampilkanQueue(const Queue &q) {
@@ -266,6 +201,7 @@ void submenuQueue(Queue &q, Sparepart arr[], int n) {
              << "0. Kembali\n"
              << "Pilih: ";
         cin >> pilih;
+
         switch (pilih) {
             case 1:
                 cout << "Masukkan kode: ";
@@ -278,5 +214,60 @@ void submenuQueue(Queue &q, Sparepart arr[], int n) {
             default: cout << "Pilihan tidak valid." << endl;
         }
     } while (pilih != 0);
+}
+
+void tampilkanMenuUtama() {
+    cout << "\nMENU DATA SPAREPART BENGKEL" << endl;
+    cout << "1. Tampilkan data" << endl;
+    cout << "2. Sorting dan Searching" << endl;
+    cout << "3. Queue" << endl;
+    cout << "4. Tambah data" << endl;
+    cout << "0. Keluar" << endl;
+}
+
+int main() {
+    Sparepart data[KAPASITAS] = {
+        {318, "Kampas Rem",       25, 2023},
+        {305, "Busi Iridium",     40, 2024},
+        {322, "Filter Oli",       30, 2022},
+        {310, "Rantai Motor",     12, 2021},
+        {301, "Aki Kering",        8, 2024},
+        {315, "Lampu Depan LED",  18, 2023},
+        {327, "Shockbreaker",      6, 2022},
+        {308, "Kabel Gas",        22, 2021}
+    };
+    int jumlah = 8;
+    bool sudahUrut = false;   // false = belum di-sort (dipakai binary search)
+
+    Queue antrian;
+    initQueue(antrian);
+
+    int pilihan;
+    do {
+        tampilkanMenuUtama();
+        cout << "Pilih menu: ";
+        cin >> pilihan;
+
+        switch (pilihan) {
+            case 1:
+                tampilkanData(data, jumlah);
+                break;
+            case 2:
+                submenuSortingSearching(data, jumlah, sudahUrut);
+                break;
+            case 3:
+                submenuQueue(antrian, data, jumlah);
+                break;
+            case 4:
+                inputTambahData(data, jumlah, sudahUrut);
+                break;
+            case 0:
+                cout << "Program selesai" << endl;
+                break;
+            default:
+                cout << "Pilihan tidak valid" << endl;
+        }
+    } while (pilihan != 0);
+
     return 0;
 }
